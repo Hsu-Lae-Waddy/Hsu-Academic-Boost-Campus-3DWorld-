@@ -103,7 +103,13 @@
         <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-extrabold text-sm">H</span>
         <div>
           <div class="text-xs sm:text-sm font-bold tracking-tight text-white">Hsu Academic Boost Campus</div>
-          <div id="hud-time-phase" class="text-[11px] text-amber-300 font-medium">Daytime · Hsu Campus</div>
+          <div class="flex items-center gap-1.5 text-[11px] text-amber-300 font-medium">
+            <span id="hud-time-phase">Daytime · Hsu Campus</span>
+            <span>·</span>
+            <button id="hud-student-name-btn" type="button" onclick="openLoginModal(false)" class="underline decoration-dotted hover:text-white text-emerald-300 font-semibold" title="Change student name">
+              Scholar: <span id="hud-student-name">Student</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -148,6 +154,9 @@
       <button id="btn-open-dorm" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-500 text-white transition">
         🛏️ Dorm & Room
       </button>
+      <button id="btn-quick-certs" type="button" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition">
+        🏆 Certificates
+      </button>
     </div>
   </header>
 
@@ -185,6 +194,41 @@
       Welcome to Hsu Academic Boost Campus! Explore buildings or chat with students.
     </div>
   </footer>
+
+  <!-- ===================================================================== -->
+  <!-- STUDENT NAME LOGIN MODAL                                              -->
+  <!-- ===================================================================== -->
+  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-3 sm:p-5">
+    <div class="w-full max-w-md bg-slate-900 border border-amber-400/50 rounded-3xl shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 bg-slate-800/90 border-b border-slate-700">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Student Login · ကျောင်းသားအမည်ဖြင့် ဝင်ရောက်ရန်</h2>
+          <p class="text-xs text-slate-300">Your name will be printed on every earned Certificate of Excellence.</p>
+        </div>
+        <button id="btn-close-login" type="button" onclick="closeModal('login-modal')" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white">✕</button>
+      </div>
+
+      <form id="student-login-form" class="p-5 space-y-4">
+        <div class="space-y-1.5">
+          <label for="student-name-input" class="block text-xs font-bold uppercase tracking-wider text-amber-300">
+            Full Student Name (အမည်အပြည့်အစုံ)
+          </label>
+          <input
+            id="student-name-input"
+            type="text"
+            maxlength="80"
+            required
+            placeholder="e.g., Hsu Lae Waddy"
+            class="w-full px-4 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm text-white placeholder-slate-500"
+          />
+        </div>
+
+        <button type="submit" class="w-full py-2.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-extrabold shadow-lg transition">
+          🎓 Enter Campus & Save Name
+        </button>
+      </form>
+    </div>
+  </div>
 
   <!-- ===================================================================== -->
   <!-- NPC STUDENT DIALOG MODAL (BILINGUAL ENGLISH & BURMESE)                -->
@@ -337,7 +381,15 @@
         </div>
 
         <div class="bg-slate-950/75 border border-amber-500/30 rounded-2xl p-4 space-y-3">
-          <h3 class="font-bold text-sm text-amber-300">🏆 Certificates of Excellence (Score ≥ 90 / 100)</h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-sm text-amber-300">🏆 Certificates of Excellence (Score ≥ 90 / 100)</h3>
+              <p class="text-xs text-slate-400">Issued to: <strong id="dorm-student-name" class="text-emerald-300">Student</strong> · <button type="button" onclick="openLoginModal(false)" class="underline text-amber-300 hover:text-amber-200">Edit Name</button></p>
+            </div>
+            <button type="button" onclick="openSampleCertificatePreview()" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold">
+              👁️ Preview Sample Certificate
+            </button>
+          </div>
           <div id="earned-certificates-list" class="space-y-2.5"></div>
         </div>
       </div>
@@ -360,7 +412,7 @@
         <div class="text-xs uppercase tracking-[0.25em] font-bold text-amber-800">Hsu Academic Boost Campus</div>
         <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Certificate of Excellence</h3>
         <p class="text-sm text-slate-600">This certifies that</p>
-        <div class="text-xl sm:text-2xl font-extrabold text-indigo-950 border-b-2 border-amber-500 inline-block px-6 pb-1">Hsu Campus Scholar</div>
+        <div id="cert-recipient-name" class="text-xl sm:text-2xl font-extrabold text-indigo-950 border-b-2 border-amber-500 inline-block px-6 pb-1">Hsu Campus Scholar</div>
         <p id="cert-course-line" class="text-base font-bold text-slate-800"></p>
         <p id="cert-score-line" class="text-sm font-semibold text-emerald-800"></p>
         <p id="cert-date-line" class="text-xs text-slate-600"></p>
@@ -444,6 +496,7 @@
     const TIME_PHASES = ['Daytime', 'Sunset', 'Night'];
 
     const defaultState = {
+      studentName: '',
       energy: 100,
       fullness: 85,
       timePhaseIndex: 0,
@@ -468,6 +521,7 @@
         return {
           ...defaultState,
           ...parsed,
+          studentName: typeof parsed.studentName === 'string' ? parsed.studentName : '',
           completedPages: {
             ...defaultState.completedPages,
             ...(parsed.completedPages || {})
@@ -480,6 +534,26 @@
     }
 
     let appState = loadState();
+
+    function getStudentName() {
+      const clean = (appState.studentName || '').trim();
+      return clean || 'Campus Student';
+    }
+
+    function openLoginModal(requireName = false) {
+      const input = document.getElementById('student-name-input');
+      const closeBtn = document.getElementById('btn-close-login');
+      if (input) {
+        input.value = appState.studentName || '';
+      }
+      if (closeBtn) {
+        closeBtn.classList.toggle('hidden', Boolean(requireName && !appState.studentName));
+      }
+      openModal('login-modal');
+      setTimeout(() => {
+        if (input) input.focus();
+      }, 50);
+    }
 
     function saveState() {
       try {
@@ -501,10 +575,13 @@
       const fVal = document.getElementById('hud-fullness-val');
       const tPhase = document.getElementById('hud-time-phase');
       const dBadge = document.getElementById('dorm-time-badge');
+      const hudName = document.getElementById('hud-student-name');
+      const dormName = document.getElementById('dorm-student-name');
 
       const energy = Math.max(0, Math.min(100, Math.round(appState.energy)));
       const fullness = Math.max(0, Math.min(100, Math.round(appState.fullness)));
       const phaseName = TIME_PHASES[appState.timePhaseIndex % TIME_PHASES.length];
+      const currentScholar = getStudentName();
 
       if (eBar) eBar.style.width = energy + '%';
       if (eVal) eVal.textContent = energy + '%';
@@ -512,6 +589,8 @@
       if (fVal) fVal.textContent = fullness + '%';
       if (tPhase) tPhase.textContent = phaseName + ' · Hsu Campus';
       if (dBadge) dBadge.textContent = phaseName;
+      if (hudName) hudName.textContent = currentScholar;
+      if (dormName) dormName.textContent = currentScholar;
 
       applyCampusLighting(appState.timePhaseIndex);
       applyAvatarOutfit(appState.outfitId);
@@ -1725,32 +1804,50 @@
     function openCertificateForCourse(courseId) {
       const cert = appState.certificates[courseId];
       if (!cert) return;
+      const recipientEl = document.getElementById('cert-recipient-name');
+      if (recipientEl) recipientEl.textContent = cert.studentName || getStudentName();
       document.getElementById('cert-course-line').textContent = `Course: ${cert.courseName}`;
       document.getElementById('cert-score-line').textContent = `Final Score: ${cert.score} / 100 (Passed ≥ 90/100)`;
       document.getElementById('cert-date-line').textContent = `Date Issued: ${cert.date} · Attempt #${cert.attempt}`;
       openModal('certificate-modal');
     }
 
+    function openSampleCertificatePreview() {
+      const sampleCourse = COURSES[0];
+      const recipientEl = document.getElementById('cert-recipient-name');
+      if (recipientEl) recipientEl.textContent = getStudentName();
+      document.getElementById('cert-course-line').textContent = `Course: ${sampleCourse.fullName} (Sample Preview)`;
+      document.getElementById('cert-score-line').textContent = 'Final Score: 96 / 100 (Passed ≥ 90/100)';
+      document.getElementById('cert-date-line').textContent = `Date Issued: ${new Date().toLocaleDateString()} · Sample Preview`;
+      openModal('certificate-modal');
+    }
+
     function renderDormModal() {
-      const wardWrap = document.getElementById('wardrobe-options');
-      if (wardWrap) {
+      const wardrobeWrap = document.getElementById('wardrobe-options');
+      if (wardrobeWrap) {
         const unlockedGrad = hasAnyCertificate();
-        wardWrap.innerHTML = OUTFITS.map((o) => {
-          const locked = o.requiresCert && !unlockedGrad;
-          const active = appState.outfitId === o.id;
+        wardrobeWrap.innerHTML = OUTFITS.map((o) => {
+          const isSelected = appState.outfitId === o.id;
+          const isLocked = Boolean(o.requiresCert && !unlockedGrad);
           const safeOutfitId = escapeJsSingleQuote(o.id);
-          return `<button type="button" onclick="selectOutfit('${safeOutfitId}')" ${locked ? 'disabled' : ''} class="p-3 rounded-2xl text-left border transition ${
-            active
-              ? 'bg-emerald-900/50 border-emerald-400 text-white'
-              : locked
-              ? 'bg-slate-900/40 border-slate-800 text-slate-500 cursor-not-allowed'
-              : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-200'
-          }">
-            <div class="text-xs font-bold">${escapeHtml(o.label)}</div>
-            <div class="text-[11px] mt-0.5 ${locked ? 'text-amber-400/80' : 'text-slate-400'}">
-              ${locked ? '🔒 Requires ≥90/100 cert' : active ? '✓ Equipped' : 'Click to wear'}
-            </div>
-          </button>`;
+          return `
+            <button
+              type="button"
+              onclick="selectOutfit('${safeOutfitId}')"
+              class="p-3 rounded-2xl border text-left transition ${
+                isSelected
+                  ? 'bg-emerald-950/80 border-emerald-400 text-emerald-200'
+                  : isLocked
+                  ? 'bg-slate-900/50 border-slate-800 text-slate-500 cursor-not-allowed'
+                  : 'bg-slate-900/90 hover:bg-slate-800 border-slate-700 text-slate-200'
+              }"
+            >
+              <div class="text-xs font-bold">${escapeHtml(o.label)}</div>
+              <div class="text-[11px] mt-0.5 ${isSelected ? 'text-emerald-300' : isLocked ? 'text-amber-500/80' : 'text-slate-400'}">
+                ${isSelected ? 'Equipped on 3D Avatar' : isLocked ? '🔒 Pass an Exam (≥90)' : 'Equip Outfit'}
+              </div>
+            </button>
+          `;
         }).join('');
       }
 
@@ -1758,7 +1855,11 @@
       if (certWrap) {
         const entries = Object.entries(appState.certificates || {});
         if (!entries.length) {
-          certWrap.innerHTML = `<p class="text-xs text-slate-400">No certificates earned yet. Complete all 20 pages of any course and score 90/100 or higher on its 50-MCQ exam.</p>`;
+          certWrap.innerHTML = `
+            <div class="text-xs text-slate-400 bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+              No certificates earned yet. Complete all 20 textbook pages for any course and score at least <strong>90 / 100</strong> on the 50-question exam to earn a certificate.
+            </div>
+          `;
         } else {
           certWrap.innerHTML = entries.map(([cId, info]) => {
             const safeCertCourseId = escapeJsSingleQuote(cId);
@@ -1782,7 +1883,7 @@
     // 9. INPUT, RAYCASTING & ANIMATION LOOP
     // -----------------------------------------------------------------------
     function isAnyModalOpen() {
-      return ['npc-modal', 'library-modal', 'exam-modal', 'dorm-modal', 'certificate-modal'].some((id) => {
+      return ['login-modal', 'npc-modal', 'library-modal', 'exam-modal', 'dorm-modal', 'certificate-modal'].some((id) => {
         const el = document.getElementById(id);
         return el && !el.classList.contains('hidden');
       });
@@ -1814,6 +1915,25 @@
     }
 
     function bindEvents() {
+      const loginForm = document.getElementById('student-login-form');
+      if (loginForm) {
+        loginForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          CampusAudio.unlockOnGesture();
+          const nameInput = document.getElementById('student-name-input');
+          const entered = (nameInput ? nameInput.value : '').trim();
+          if (!entered) {
+            showToast('Please enter your student name to log in.', true);
+            if (nameInput) nameInput.focus();
+            return;
+          }
+          appState.studentName = entered;
+          saveState();
+          closeModal('login-modal');
+          showToast(`Welcome, ${entered}! Your certificates will use this name.`);
+        });
+      }
+
       window.addEventListener('resize', () => {
         const wrap = document.getElementById('campus-canvas-wrap');
         if (!wrap || !renderer || !camera) return;
@@ -1923,13 +2043,11 @@
         });
       }
 
-      const prevPageBtn = document.getElementById('btn-prev-page');
-      if (prevPageBtn) {
-        prevPageBtn.addEventListener('click', () => {
-          if (activeLibraryPage > 1) {
-            activeLibraryPage -= 1;
-            renderLibraryModal();
-          }
+      const quickCertsBtn = document.getElementById('btn-quick-certs');
+      if (quickCertsBtn) {
+        quickCertsBtn.addEventListener('click', () => {
+          renderDormModal();
+          openModal('dorm-modal');
         });
       }
 
@@ -2121,6 +2239,9 @@
         CampusAudio.updateMusicUI();
         if (appState.musicEnabled) {
           CampusAudio.unlockOnGesture();
+        }
+        if (!appState.studentName || !appState.studentName.trim()) {
+          openLoginModal(true);
         }
         requestAnimationFrame(animateLoop);
       } catch (err) {
